@@ -15,22 +15,38 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const LINE =
   "My fitness watch cheered my new step record — 3,000 steps pacing for the TV remote, which was in my other hand the whole time.";
 
+// Gate limits for the one-liner: 1-200 UTF-8 characters.
+const MIN_CHARS = 1;
+const MAX_CHARS = 200;
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
 
-// Validate the gate: 1-200 UTF-8 chars, single line, not only whitespace.
-const chars = [...LINE];
-if (chars.length < 1 || chars.length > 200) {
-  throw new Error(`entry is ${chars.length} characters, must be 1-200`);
+// Validate the gate: MIN_CHARS-MAX_CHARS UTF-8 chars, single line, not only whitespace.
+// Returns the character count so callers can log it.
+function validateLine(line) {
+  const chars = [...line];
+  if (chars.length < MIN_CHARS || chars.length > MAX_CHARS) {
+    throw new Error(
+      `entry is ${chars.length} characters, must be ${MIN_CHARS}-${MAX_CHARS}`,
+    );
+  }
+  if (line.includes("\n") || line.trim().length === 0) {
+    throw new Error("entry must be a single non-blank line");
+  }
+  return chars.length;
 }
-if (LINE.includes("\n") || LINE.trim().length === 0) {
-  throw new Error("entry must be a single non-blank line");
-}
+
+const chars = validateLine(LINE);
 
 const back = readFileSync("/output/entry.txt", "utf8");
 if (back !== LINE) {
   throw new Error("read-back mismatch");
 }
+if (back.endsWith("\n")) {
+  throw new Error("written file must not end with a newline");
+}
 
-console.log(`entry length: ${chars.length} characters`);
+const words = LINE.trim().split(/\s+/).length;
+console.log(`entry length: ${chars} characters, ${words} words`);
 console.log(LINE);
