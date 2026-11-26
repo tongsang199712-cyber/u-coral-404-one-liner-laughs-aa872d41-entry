@@ -1,0 +1,1 @@
+Build a one-line entry for the make.fun bounty "One-Liner Laughs": write the funniest single one-line joke, at most 200 characters, with a clear setup and a surprising payoff. The program (main.ts) writes exactly that one line to /output/entry.txt, with no trailing newline and no extra text.
